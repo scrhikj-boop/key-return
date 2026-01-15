@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KEY BORROWING</title>
+<title>KEY RETURN</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
@@ -65,16 +65,16 @@ button{
 
 <div class="form-card">
   <div class="form-header">
-    <h1>KEY BORROWING</h1>
-    <p>Please complete the form before borrowing keys</p>
+    <h1>KEY RETURN</h1>
+    <p>Please complete the form after returning keys</p>
   </div>
 
   <div class="form-body">
-    <form id="keyForm">
+    <form id="keyReturnForm">
 
       <div class="field">
-        <label>Borrower Name</label>
-        <input id="borrowerName" name="borrowerName" required>
+        <label>Return Name</label>
+        <input id="returnName" name="returnName" required>
       </div>
 
       <div class="field">
@@ -103,7 +103,7 @@ button{
       </div>
 
       <div class="field">
-        <label>Date & Time Borrowed</label>
+        <label>Date & Time Returned</label>
         <input id="datetime" name="datetime" readonly>
       </div>
 
@@ -111,30 +111,29 @@ button{
     </form>
   </div>
 
-  <div class="form-footer">© KEY BORROWING</div>
+  <div class="form-footer">© KEY RETURN</div>
 </div>
 
 <script>
-const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxjT966V0gzzTTyY48v4oUjDzaZ1oniT6UYC6DOYbBoTvR6gtxXg_Xb7cfYDJTebTQtAQ/exec";
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw9O6noEzFPKKybzcFFdRi2ykDY4xTNwSThJm7wqqNWqBMTxHXesHyk24xrf9XAmzOEDw/exec";
 const WA_NUMBER = "6281314414955";
 
 let isSending = false;
 
-// auto datetime (IDENTIK REGISTRASI MASUK)
+// auto datetime
 const now = new Date();
 document.getElementById("datetime").value =
   now.toLocaleDateString("en-GB") + " " +
   now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 
-document.getElementById("keyForm").addEventListener("submit", function(e){
+document.getElementById("keyReturnForm").addEventListener("submit", function(e){
   e.preventDefault();
   if(isSending) return;
 
   isSending = true;
   btnSubmit.disabled = true;
 
-  // SAFE VALUE PICKER (HP & PC)
-  const borrowerName = document.getElementById("borrowerName").value;
+  const returnNameVal = document.getElementById("returnName").value;
   const departmentVal = document.getElementById("department").value;
   const keyNumberVal = document.getElementById("keyNumber").value;
   const descriptionVal = document.getElementById("description").value;
@@ -142,20 +141,18 @@ document.getElementById("keyForm").addEventListener("submit", function(e){
   const securityVal = document.getElementById("security").value;
   const datetimeVal = document.getElementById("datetime").value;
 
-  // SEND TO GOOGLE SHEET (background)
-  const formData = new FormData(document.getElementById("keyForm"));
+  // SEND TO GOOGLE SHEET
+  const formData = new FormData(document.getElementById("keyReturnForm"));
+  fetch(WEBAPP_URL,{
+    method: "POST",
+    body: formData
+  });
 
-fetch(WEBAPP_URL,{
-  method: "POST",
-  body: formData
-});
-
-
-  // WHATSAPP MESSAGE (clean)
+  // WHATSAPP MESSAGE
   const msg =
-`KEY BORROWING
+`KEY RETURN
 
-Name: ${borrowerName}
+Name: ${returnNameVal}
 Department: ${departmentVal}
 Key Number: ${keyNumberVal}
 Description: ${descriptionVal}
@@ -169,8 +166,8 @@ Date & Time: ${datetimeVal}`;
   );
 
   document.getElementById("datetime").value =
-  new Date().toLocaleDateString("en-GB") + " " +
-  new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    new Date().toLocaleDateString("en-GB") + " " +
+    new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 
   setTimeout(()=>{
     isSending=false;
